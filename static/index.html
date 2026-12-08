@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣→美國匯款：到手金額比較</title>
+<style>
+  :root {
+    --bg:#fbfaf7; --paper:#ffffff; --ink:#191919; --mute:#6e6e6e; --line:#e2dfd8; --soft:#f2f0ea;
+    --acc:#0b6b5c; --bank:#8a4b14; --ft:#8c8c8c; --warn:#8a5a00;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.6 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:32px 20px 64px; }
+  .num { font-variant-numeric:tabular-nums; }
+  .mute { color:var(--mute); }
+  .small { font-size:12.5px; }
+
+  /* 頁首 */
+  header { border-bottom:2px solid var(--ink); padding-bottom:10px; margin-bottom:22px; }
+  .kicker { font-size:12px; letter-spacing:.12em; color:var(--mute); }
+  header h1 { font-size:17px; font-weight:600; margin:4px 0 0; }
+
+  /* 輸入列 */
+  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px 14px;
+         padding-bottom:18px; border-bottom:1px solid var(--line); }
+  label { display:block; font-size:12px; color:var(--mute); margin-bottom:2px; }
+  input, select { width:100%; padding:6px 8px; font:inherit; color:var(--ink); background:var(--paper);
+                  border:1px solid var(--line); border-radius:3px; }
+  input:focus, select:focus, button:focus-visible { outline:2px solid var(--acc); outline-offset:1px; }
+  .amount input { font-size:18px; font-weight:600; }
+  .actions { display:flex; align-items:flex-end; gap:10px; }
+  .actions button { padding:7px 18px; font:inherit; border:1px solid var(--ink); background:var(--ink);
+                    color:#fff; border-radius:3px; cursor:pointer; }
+  .warn { font-size:12.5px; color:var(--warn); border-left:3px solid var(--warn); padding:4px 10px; margin:14px 0 0; }
+
+  /* C：結論區 */
+  .lead { padding:26px 0 8px; }
+  .lead .ctx { font-size:12.5px; color:var(--mute); }
+  .lead h2 { font-family:Georgia,"Noto Serif TC","PMingLiU",serif; font-weight:600;
+             font-size:26px; line-height:1.4; margin:6px 0 0; }
+  .lead h2 em { font-style:normal; color:var(--acc); }
+  .lead p { margin:8px 0 0; color:var(--mute); }
+
+  .bars { margin:18px 0 6px; }
+  .bar-row { display:grid; grid-template-columns:150px 1fr 74px; gap:10px; align-items:center; margin:7px 0; font-size:13.5px; }
+  .track { height:14px; background:var(--soft); display:flex; }
+  .track i { display:block; height:100%; }
+  .bar-row .v { text-align:right; }
+  .bar-row.ill { color:var(--mute); }
+  .bar-row.ill .track i { background:var(--ft) !important; opacity:.45 !important; }
+  .legend { font-size:12px; color:var(--mute); display:flex; flex-wrap:wrap; gap:4px 14px; }
+  .legend b { display:inline-block; width:10px; height:10px; margin-right:5px; vertical-align:-1px; }
+
+  /* A：比價表 */
+  h3 { font-size:13px; letter-spacing:.06em; color:var(--mute); font-weight:600; margin:34px 0 6px; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; }
+  th { text-align:left; font-weight:500; font-size:12px; color:var(--mute); padding:8px 8px; border-bottom:1px solid var(--ink); }
+  td { padding:12px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .r { text-align:right; }
+  tr.best td { background:#eef5f2; }
+  tr.best .recv { color:var(--acc); }
+  tr.ill td { color:var(--mute); }
+  .recv { font-weight:700; font-size:16px; }
+  .flag { font-size:12px; color:var(--acc); margin-left:6px; white-space:nowrap; }
+  .flag.grey { color:var(--mute); }
+  .toggle { font:inherit; font-size:12px; background:none; border:0; padding:0; color:var(--mute);
+            text-decoration:underline; text-underline-offset:3px; cursor:pointer; margin-top:3px; }
+  tr.detail td { background:var(--paper); padding:4px 8px 14px 24px; }
+  .items { width:100%; max-width:460px; font-size:13px; }
+  .items td { border:0; padding:3px 0; }
+  .items td:first-child { color:var(--mute); }
+  .scroll { overflow-x:auto; }
+
+  /* 曲線圖 */
+  .be { margin:4px 0 10px; }
+  .be .sub { font-size:12.5px; color:var(--mute); }
+  svg { width:100%; height:auto; display:block; }
+
+  footer { margin-top:36px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--mute); }
+
+  @media (max-width:560px) {
+    .lead h2 { font-size:21px; }
+    .bar-row { grid-template-columns:96px 1fr 62px; font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">區塊鏈應用設計｜期末專題 PoC</div>
+    <h1>台灣→美國匯款：同一筆錢，收款人實際拿到多少？</h1>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <div class="amount"><label for="amount">匯款金額（美元等值）</label>
+      <input id="amount" class="num" type="number" value="1000" min="1" step="50"></div>
+    <div><label for="bank">銀行</label><select id="bank"></select></div>
+    <div><label for="network">USDT 網路</label><select id="network"></select></div>
+    <div><label for="mid">USD/TWD 中間價</label><input id="mid" class="num" type="number" step="0.01"></div>
+    <div><label for="premium">USDT/TWD 溢價（%）</label><input id="premium" class="num" type="number" step="0.1"></div>
+    <div><label for="spread">銀行換匯加價（%）</label><input id="spread" class="num" type="number" step="0.05"></div>
+    <div class="actions"><button type="submit" id="go">重新計算</button>
+      <span class="small mute" id="status" aria-live="polite"></span></div>
+  </form>
+  <div class="warn" id="warn" hidden></div>
+
+  <!-- C：一句話結論 + 成本長條 -->
+  <section class="lead" aria-live="polite">
+    <div class="ctx num" id="ctx"></div>
+    <h2 id="headline">計算中…</h2>
+    <p id="subline"></p>
+    <div class="bars num" id="bars"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <!-- A：比價表 -->
+  <h3>各方式比較（依收款人到手金額排序）</h3>
+  <div class="scroll">
+    <table class="num">
+      <thead><tr><th>方式</th><th class="r">總成本</th><th class="r">成本率</th><th class="r">收款人到手</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- 金額與成本率 -->
+  <h3>金額不同，結論會反轉</h3>
+  <div class="be" id="be"></div>
+  <div id="chart"></div>
+  <div class="small mute">成本率 =（匯款金額 − 到手金額）÷ 匯款金額；兩軸皆為對數刻度。虛線為目前輸入金額。</div>
+
+  <footer id="meta"></footer>
+</main>
+
+<script>
+const COLORS = { bank:'#8a4b14', stablecoin:'#0b6b5c', fintech:'#8c8c8c' };
+const SHORT  = { bank:'銀行電匯', stablecoin:'穩定幣（USDT）', fintech:'國際參考：金融科技業者' };
+const $ = id => document.getElementById(id);
+const fmt = x => x.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const money = x => '$' + fmt(x);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type':'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) { let d = r.status; try { d = (await r.json()).detail || d; } catch (_) {} throw new Error(d); }
+  return r.json();
+}
+
+function payload() {
+  const num = id => $(id).value === '' ? null : Number($(id).value);
+  return { amount_usd: num('amount'), bank_id: $('bank').value, network: $('network').value,
+           mid: num('mid'),
+           premium: num('premium') == null ? null : num('premium') / 100,
+           bank_spread: num('spread') == null ? null : num('spread') / 100 };
+}
+
+function eta(h) {
+  if (!h || h.length < 2) return '';
+  return h[1] >= 24 ? `${Math.round(h[0]/24*10)/10}–${Math.round(h[1]/24*10)/10} 天` : `${h[0]}–${h[1]} 小時`;
+}
+
+const realItems = p => p.items.filter(i => Math.abs(i.usd) > 0.0005);
+const SHADES = [1, .78, .6, .45, .34, .25, .18];
+
+/* ---------- C：結論 ---------- */
+function renderLead(res, amount) {
+  const by = k => res.paths.find(p => p.key === k);
+  const sc = by('stablecoin'), bk = by('bank');
+  $('ctx').textContent = `情境：匯出 ${fmt(amount)} 美元等值台幣`;
+
+  if (sc && bk) {
+    const d = sc.received_usd - bk.received_usd;
+    const winner = d >= 0 ? '穩定幣' : '銀行電匯';
+    const top = realItems(sc).slice().sort((a, b) => b.usd - a.usd)[0];
+    const share = top && sc.cost_usd > 0 ? Math.round(top.usd / sc.cost_usd * 100) : null;
+    $('headline').innerHTML = Math.abs(d) < 0.005
+      ? '這個金額下，穩定幣與銀行電匯幾乎一樣。'
+      : `同樣匯 ${fmt(amount)} 美元，${winner}讓收款人<em>多拿 ${money(Math.abs(d))}</em>。`;
+    $('subline').textContent = top && share != null
+      ? `穩定幣路徑最大的一筆成本是「${top.label}」，佔其總成本約 ${share}%。`
+      : '';
+  } else {
+    $('headline').textContent = '比較結果';
+    $('subline').textContent = '';
+  }
+
+  const max = Math.max(...res.paths.map(p => p.cost_usd), 0.01);
+  $('bars').innerHTML = res.paths.map(p => {
+    const segs = realItems(p).filter(i => i.usd > 0).map((i, k) =>
+      `<i title="${esc(i.label)}：${money(i.usd)}" style="width:${i.usd / max * 100}%;background:${COLORS[p.key]};opacity:${SHADES[k] ?? .15}"></i>`).join('');
+    return `<div class="bar-row${p.illustrative ? ' ill' : ''}">
+      <span>${SHORT[p.key] || esc(p.name)}</span><div class="track">${segs}</div><span class="v">${money(p.cost_usd)}</span></div>`;
+  }).join('');
+
+  if (sc) {
+    $('legend').innerHTML = '穩定幣成本組成：' + realItems(sc).filter(i => i.usd > 0).map((i, k) =>
+      `<span><b style="background:${COLORS.stablecoin};opacity:${SHADES[k] ?? .15}"></b>${esc(i.label)}</span>`).join('');
+  }
+}
+
+/* ---------- A：比價表 ---------- */
+function renderTable(res) {
+  const rows = res.paths.slice().sort((a, b) =>
+    (a.illustrative ? 1 : 0) - (b.illustrative ? 1 : 0) || b.received_usd - a.received_usd);
+  $('tbody').innerHTML = rows.map(p => {
+    const best = res.cheapest === p.key;
+    const flag = best ? '<span class="flag">● 到手最多</span>'
+               : p.illustrative ? '<span class="flag grey">示意・台灣不可用・不參與比較</span>' : '';
+    const items = realItems(p).map(i => `<tr><td>${esc(i.label)}</td><td class="r">${money(i.usd)}</td></tr>`).join('');
+    return `<tr class="${best ? 'best' : ''}${p.illustrative ? ' ill' : ''}">
+        <td><b>${SHORT[p.key] || esc(p.name)}</b>${flag}
+          <div class="small mute">${esc(p.name)}｜預估 ${eta(p.eta_hours)}</div>
+          <button type="button" class="toggle" data-k="${p.key}" aria-expanded="false">看費用明細</button></td>
+        <td class="r">${money(p.cost_usd)}</td>
+        <td class="r">${p.cost_pct.toFixed(2)}%</td>
+        <td class="r recv">${money(p.received_usd)}</td></tr>
+      <tr class="detail" data-for="${p.key}" hidden><td colspan="4"><table class="items num">${items}</table></td></tr>`;
+  }).join('');
+}
+
+$('tbody').addEventListener('click', e => {
+  const b = e.target.closest('.toggle');
+  if (!b) return;
+  const row = $('tbody').querySelector(`tr.detail[data-for="${b.dataset.k}"]`);
+  const open = row.hidden;
+  row.hidden = !open;
+  b.setAttribute('aria-expanded', String(open));
+  b.textContent = open ? '收合明細' : '看費用明細';
+});
+
+/* ---------- 臨界金額 ---------- */
+function renderBE(res) {
+  const f = (b, lab) => !b ? '' : b.amount_usd == null
+    ? `${lab}：${esc(b.note || '此範圍內沒有交叉點')}。`
+    : `${lab}：臨界金額約 <b class="num">${money(b.amount_usd)}</b>。低於此值 ${SHORT[b.higher_below] || b.higher_below} 到手較多，高於此值 ${SHORT[b.higher_above] || b.higher_above} 到手較多。`;
+  const be = res.breakeven || {};
+  $('be').innerHTML = f(be.stablecoin_vs_bank, '穩定幣 vs 銀行電匯')
+    + (be.stablecoin_vs_fintech ? `<div class="sub">（僅供參考）${f(be.stablecoin_vs_fintech, '穩定幣 vs 國際參考基準')}</div>` : '');
+}
+
+/* ---------- 曲線圖 ---------- */
+function renderChart(c, amount) {
+  const W = 880, H = 330, L = 52, R = 20, T = 12, B = 52;
+  const keys = Object.keys(COLORS).filter(k => Array.isArray(c[k]));
+  const xs = c.amounts, lx = Math.log(xs[0]), hx = Math.log(xs[xs.length - 1]);
+  const all = keys.flatMap(k => c[k]);
+  const ly = Math.log(Math.max(0.3, Math.min(...all))), hy = Math.log(Math.max(...all));
+  const X = a => L + (Math.log(a) - lx) / (hx - lx) * (W - L - R);
+  const Y = v => T + (1 - (Math.log(Math.max(v, 0.3)) - ly) / (hy - ly || 1)) * (H - T - B);
+  const line = k => 'M' + xs.map((a, i) => `${X(a).toFixed(1)},${Y(c[k][i]).toFixed(1)}`).join('L');
+  const yt = [0.5, 1, 2, 5, 10, 20, 50].filter(v => Math.log(v) >= ly && Math.log(v) <= hy);
+  const xt = [50, 100, 200, 500, 1000, 2000, 5000, 10000].filter(a => a >= xs[0] && a <= xs[xs.length - 1]);
+
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="各路徑成本率隨匯款金額變化">`;
+  yt.forEach(v => s += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2dfd8"/>`
+                     + `<text x="${L-8}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#6e6e6e">${v}%</text>`);
+  xt.forEach(a => s += `<text x="${X(a)}" y="${H-32}" font-size="11" text-anchor="middle" fill="#6e6e6e">$${a.toLocaleString()}</text>`);
+  s += `<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#191919"/>`;
+  keys.forEach(k => s += `<path d="${line(k)}" fill="none" stroke="${COLORS[k]}" stroke-width="${k === 'fintech' ? 1.5 : 2.2}"${k === 'fintech' ? ' stroke-dasharray="5 5"' : ''}/>`);
+  if (amount >= xs[0] && amount <= xs[xs.length - 1])
+    s += `<line x1="${X(amount)}" x2="${X(amount)}" y1="${T}" y2="${H-B}" stroke="#191919" stroke-dasharray="3 4"/>`;
+  let lx0 = L;
+  keys.forEach(k => {
+    s += `<line x1="${lx0}" x2="${lx0+18}" y1="${H-10}" y2="${H-10}" stroke="${COLORS[k]}" stroke-width="2.2"${k === 'fintech' ? ' stroke-dasharray="5 4"' : ''}/>`
+       + `<text x="${lx0+24}" y="${H-6}" font-size="12" fill="#191919">${SHORT[k]}</text>`;
+    lx0 += 190;
+  });
+  $('chart').innerHTML = s + '</svg>';
+}
+
+/* ---------- 主流程 ---------- */
+async function run() {
+  const p = payload();
+  if (!p.amount_usd || p.amount_usd <= 0) { $('status').textContent = '請輸入大於 0 的金額'; return; }
+  $('status').textContent = '計算中…';
+  try {
+    const [res, curve] = await Promise.all([api('/api/compare', p), api('/api/curve', p)]);
+    renderLead(res, p.amount_usd); renderTable(res); renderBE(res); renderChart(curve, p.amount_usd);
+    $('status').textContent = '';
+  } catch (e) { $('status').textContent = '錯誤：' + e.message; }
+}
+
+(async function init() {
+  try {
+    const cfg = await api('/api/config');
+    $('bank').innerHTML = Object.entries(cfg.banks).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
+    $('network').innerHTML = cfg.networks.map(n => `<option>${esc(n)}</option>`).join('');
+    $('mid').value = cfg.defaults.mid;
+    $('premium').value = (cfg.defaults.premium * 100).toFixed(2);
+    $('spread').value = (cfg.defaults.bank_spread * 100).toFixed(2);
+    if (cfg.unverified_params > 0) {
+      $('warn').hidden = false;
+      $('warn').textContent = `注意：有 ${cfg.unverified_params} 項費用參數為示範假設或二手資料（${cfg.meta?.snapshot_date ?? ''} 快照），不是即時報價。可在上方改填實際報價後再看結果。`;
+    }
+    $('meta').textContent = '實作範圍：費用計算與比較為實際運算；匯率與費用為快照資料；區塊鏈轉帳以成本模型中的網路費模擬，未實際送出交易。概念驗證，非投資或理財建議。';
+  } catch (e) { $('status').textContent = '無法載入設定：' + e.message; return; }
+  $('form').addEventListener('submit', e => { e.preventDefault(); run(); });
+  $('bank').addEventListener('change', run);
+  $('network').addEventListener('change', run);
+  run();
+})();
+</script>
+</body>
+</html>

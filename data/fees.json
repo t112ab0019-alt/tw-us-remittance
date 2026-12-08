@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "snapshot_date": "2026-12-08",
+    "note": "已核對：永豐收費（官網，生效 2026/10/1）、MAX 交易費與提幣費（官方 API）、USD/TWD（央行 12/7 收盤）、USDT/TWD 溢價（12/5 新聞快照）。verified=false 者仍為假設或二手資料。",
+    "corridor": "TW->US",
+    "send_currency": "TWD",
+    "receive_currency": "USD"
+  },
+  "market": {
+    "mid_usdtwd": {
+      "value": 32.955,
+      "verified": true,
+      "source": "中央銀行 新臺幣/美元銀行間收盤匯率 2026/12/07"
+    },
+    "usdt_twd_premium": {
+      "value": 0.023,
+      "verified": true,
+      "source": "動區 2026/12/05：MAX USDT/TWD 33.738 對 12/04 銀行間收盤 32.981，約 +2.3%（會隨時變動）"
+    },
+    "usdt_usd_price": {
+      "value": 0.9992,
+      "verified": false,
+      "source": "示範假設：美國端 1 USDT 兌 USD 的成交價（偏離 1 代表價差或輕微脫鉤）"
+    }
+  },
+  "banks": {
+    "sinopac": {
+      "name": "銀行電匯（永豐，官網收費）",
+      "spread": {
+        "value": 0.0016,
+        "verified": false,
+        "source": "示範假設：銀行即期賣出價相對市場中間價的加價"
+      },
+      "fee_fixed_twd": {
+        "value": 200,
+        "verified": true,
+        "source": "永豐銀行各項收費標準（生效 115/10/1）：匯出匯款電匯手續費 200 元"
+      },
+      "postal_twd": {
+        "value": 400,
+        "verified": true,
+        "source": "同上：郵電費 400 元"
+      },
+      "fee_pct": 0,
+      "fee_min_twd": 0,
+      "fee_max_twd": 0,
+      "fee_usd": 0,
+      "intermediary_usd": {
+        "value": 15,
+        "verified": false,
+        "source": "uptogo.com.tw：中間行費約 10-30 美元，取 15（SHA 模式由本金扣除）"
+      },
+      "recipient_usd": {
+        "value": 0,
+        "verified": false,
+        "source": "美國收款銀行入帳費因銀行而異，預設 0，請依收款行調整"
+      },
+      "eta_hours": [
+        24,
+        72
+      ]
+    },
+    "esun": {
+      "name": "銀行電匯（玉山，二手資料）",
+      "spread": {
+        "value": 0.0016,
+        "verified": false,
+        "source": "示範假設"
+      },
+      "fee_fixed_twd": 0,
+      "postal_twd": {
+        "value": 300,
+        "verified": false,
+        "source": "uptogo.com.tw 整理的玉山郵電費"
+      },
+      "fee_pct": {
+        "value": 0.0005,
+        "verified": false,
+        "source": "uptogo.com.tw：按金額 0.05% 計收"
+      },
+      "fee_min_twd": 100,
+      "fee_max_twd": 800,
+      "fee_usd": 0,
+      "intermediary_usd": {
+        "value": 15,
+        "verified": false,
+        "source": "同上"
+      },
+      "recipient_usd": {
+        "value": 0,
+        "verified": false,
+        "source": "同上"
+      },
+      "eta_hours": [
+        24,
+        72
+      ]
+    },
+    "richart": {
+      "name": "數位帳戶電匯（台新 Richart，二手資料）",
+      "spread": {
+        "value": 0.0016,
+        "verified": false,
+        "source": "示範假設"
+      },
+      "fee_fixed_twd": 0,
+      "postal_twd": 0,
+      "fee_pct": 0,
+      "fee_min_twd": 0,
+      "fee_max_twd": 0,
+      "fee_usd": {
+        "value": 5,
+        "verified": false,
+        "source": "台新官網收費表（2023/1/31 版）：Richart APP 每筆 USD 5；文件較舊，請再確認"
+      },
+      "intermediary_usd": {
+        "value": 15,
+        "verified": false,
+        "source": "同上"
+      },
+      "recipient_usd": {
+        "value": 0,
+        "verified": false,
+        "source": "同上"
+      },
+      "eta_hours": [
+        24,
+        72
+      ]
+    }
+  },
+  "stablecoin": {
+    "name": "穩定幣路徑（台灣交易所 → USDT → 美國交易所 → 銀行）",
+    "deposit_fee_twd": {
+      "value": 0,
+      "verified": true,
+      "source": "MAX：台幣入金免手續費"
+    },
+    "buy_fee_rate": {
+      "value": 0.0016,
+      "verified": true,
+      "source": "MAX 官方 API vip_levels：VIP0 taker 0.16%"
+    },
+    "networks": {
+      "TRC20": {
+        "fee_usdt": 3.0,
+        "verified": true,
+        "source": "MAX 官方 API /api/v3/currencies（2026/12/07）"
+      },
+      "ERC20": {
+        "fee_usdt": 0.4,
+        "verified": true,
+        "source": "同上"
+      },
+      "BSC": {
+        "fee_usdt": 0.02,
+        "verified": true,
+        "source": "同上"
+      }
+    },
+    "us_sell_fee_rate": {
+      "value": 0.001,
+      "verified": false,
+      "source": "示範假設：美國交易所 USDT 兌 USD 手續費"
+    },
+    "us_withdraw_fee_usd": {
+      "value": 0,
+      "verified": false,
+      "source": "示範假設：ACH 提領免費"
+    },
+    "eta_hours": [
+      2,
+      48
+    ]
+  },
+  "fintech": {
+  "name": "國際參考基準：金融科技業者（非台灣可用路徑）",
+  "illustrative": true,
+  "illustrative_note": "Wise 等業者不支援台幣匯出；台灣匯款人須先以銀行電匯外幣入金，故此路徑僅作國際比較基準，不參與最高到手比較",
+  "fee_pct": { "value": 0.007, "verified": false, "source": "示意值：BIS WP 1385 指出 10,000 美元約 40-60 美元（0.4%-0.6%）" },
+  "fee_fixed_usd": { "value": 0, "verified": false, "source": "示意值" },
+  "fx_markup": { "value": 0, "verified": false, "source": "示意值：假設以中間價換匯" },
+  "eta_hours": [1, 24]
+  },
+    "fee_fixed_usd": {
+      "value": 0,
+      "verified": false,
+      "source": "示意值"
+    },
+    "fx_markup": {
+      "value": 0,
+      "verified": false,
+      "source": "示意值：假設以中間價換匯"
+    },
+    "eta_hours": [
+      1,
+      24
+    ]
+  }

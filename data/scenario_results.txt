@@ -1,0 +1,65 @@
+== 情境一：三種金額、三條路徑（永豐、TRC20）==
+S=  200  bank       到手   166.50  成本   33.50  (16.75%)
+S=  200  stablecoin 到手   191.84  成本    8.16  (4.08%)
+S=  200  fintech    到手   198.60  成本    1.40  (0.70%)
+   最高到手： fintech
+S= 1000  bank       到手   965.22  成本   34.78  (3.48%)
+S= 1000  stablecoin 到手   971.20  成本   28.80  (2.88%)
+S= 1000  fintech    到手   993.00  成本    7.00  (0.70%)
+   最高到手： fintech
+S= 5000  bank       到手  4958.84  成本   41.16  (0.82%)
+S= 5000  stablecoin 到手  4867.99  成本  132.01  (2.64%)
+S= 5000  fintech    到手  4965.00  成本   35.00  (0.70%)
+   最高到手： fintech
+
+== 情境一：S=1000 成本拆解 ==
+bank
+   匯出行手續費＋郵電費                             18.207
+   銀行換匯加價（即期賣出價 vs 中間價）                    1.568
+   中間行扣費                                  15.000
+   收款行入帳費                                  0.000
+stablecoin
+   台幣入金手續費                                 0.000
+   USDT/TWD 溢價（買幣價 vs 中間價）                22.483
+   台灣交易所買幣手續費                              1.564
+   鏈上／提幣網路費（TRC20）                         3.000
+   USDT 兌 USD 價差                           0.778
+   美國交易所賣幣手續費                              0.972
+   美國端提領費                                  0.000
+fintech
+   業者手續費                                   7.000
+   換匯加價                                    0.000
+
+== 臨界金額（穩定幣 vs 銀行）：各銀行 × 網路 ==
+sinopac  TRC20  1246.94  低於此值較優：stablecoin
+sinopac  ERC20  1354.11  低於此值較優：stablecoin
+esun     TRC20  996.37  低於此值較優：stablecoin
+esun     ERC20  1103.92  低於此值較優：stablecoin
+richart  TRC20  702.31  低於此值較優：stablecoin
+richart  ERC20  809.48  低於此值較優：stablecoin
+
+== 臨界金額（穩定幣 vs 金融科技，示意參數）==
+TRC20 None None -> None
+ERC20 None None -> None
+
+== 敏感度：USDT/TWD 溢價 對 穩定幣 vs 銀行 臨界金額 ==
+premium=0.100%  臨界 10802.76
+premium=0.300%  臨界 6314.52
+premium=0.600%  臨界 3898.39
+premium=1.000%  臨界 2587.54
+premium=2.000%  臨界 1414.37
+
+== 敏感度：銀行換匯加價 對 臨界金額 ==
+bank_spread=0.05%  臨界 1193.93
+bank_spread=0.16%  臨界 1246.94
+bank_spread=0.30%  臨界 1322.08
+bank_spread=0.50%  臨界 1446.41
+
+== 成本率曲線（永豐/TRC20）==
+S=   50.00  bank  66.52%  stablecoin   8.57%  fintech   0.70%
+S=  120.91  bank  27.60%  stablecoin   5.06%  fintech   0.70%
+S=  292.40  bank  11.51%  stablecoin   3.60%  fintech   0.70%
+S=  707.11  bank   4.85%  stablecoin   3.00%  fintech   0.70%
+S= 1709.98  bank   2.10%  stablecoin   2.75%  fintech   0.70%
+S= 4135.19  bank   0.96%  stablecoin   2.65%  fintech   0.70%
+S=10000.00  bank   0.49%  stablecoin   2.61%  fintech   0.70%
